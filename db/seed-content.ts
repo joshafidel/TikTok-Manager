@@ -25,43 +25,6 @@ export type SeedIdea = {
 };
 
 export const SEED_CONTENT: SeedIdea[] = [
-  /* ------------------------------------------------------------------ Tally */
-  {
-    channelId: "tally",
-    title: "You can name your council member",
-    hook: "You can name your council member. Now tell me how they actually voted on anything.",
-    premise:
-      "The plain introduction: rate one issue, see your district, then see your representative's recorded votes measured against it.",
-    estimatedSeconds: 55,
-    script: `Most of us get the name and then it just stops.
-
-[INTERRUPT: phone comes up into frame]
-
-The question you actually want answered is whether that person votes the way your area thinks. Until recently there was nowhere to look that up.
-
-This is Tally. I built it.
-
-[INTERRUPT: full screen recording]
-
-Pick any issue you have an opinion about. Rate it one to five. That is it — that is the whole interaction.
-
-And then this appears: how your district split. How each party split. How the whole city landed.
-
-[INTERRUPT: zoom on the alignment score]
-
-But this is the number nobody else will show you. It is your representative's recorded votes, lined up against how your district actually weighed in on those same issues. Not their statements. Not a press release. The roll call.
-
-Pulled straight from Congress.gov, the New York State Senate, and the NYC Council. Refreshed every hour.
-
-[INTERRUPT: plainer tone]
-
-Two things people always ask. Nobody sees your answer — not me, not your officials. You only ever exist inside a total, and totals only appear once enough people have answered that no one is identifiable.
-
-And if your district is too quiet to say anything real yet, it tells you that, instead of inventing a number.`,
-    loopLine:
-      "Go rate one issue. Then say your rep's name again — and this time you will be able to finish the sentence.",
-  },
-
   /* ------------------------------------------------------------ Street Talk */
   /* Each one is written exactly as it is said out loud, ending in a question mark. */
   ...(

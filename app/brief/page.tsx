@@ -83,9 +83,6 @@ export default async function BriefPage({
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-base font-semibold leading-snug">
-                    {item.title}
-                  </h3>
                   {item.sourceUrl && (
                     <a
                       href={item.sourceUrl}
@@ -130,15 +127,14 @@ export default async function BriefPage({
                   )}
 
                   {item.script && (
-                    <details
-                      className="mt-3 border-t border-rulesoft pt-3"
-                      open={i === 0}
-                    >
-                      <summary className="label cursor-pointer hover:text-ink">
-                        Read the script
-                        {item.estimatedSeconds
-                          ? ` · ~${item.estimatedSeconds}s`
-                          : ""}
+                    <details className="mt-1">
+                      <summary className="cursor-pointer list-none text-base font-semibold leading-snug hover:text-ink">
+                        {item.title}
+                        {item.estimatedSeconds ? (
+                          <span className="label ml-2 font-normal">
+                            ~{item.estimatedSeconds}s · tap to open
+                          </span>
+                        ) : null}
                       </summary>
                       <div className="prose-script mt-3">{item.script}</div>
 

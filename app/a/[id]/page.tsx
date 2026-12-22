@@ -199,9 +199,6 @@ export default async function AccountPage({
                       </>
                     ) : (
                       <>
-                        <h3 className="text-base font-semibold leading-snug">
-                          {item.title}
-                        </h3>
                         {item.fromUser && (
                           <span className="label mt-1 block">Your idea</span>
                         )}
@@ -230,12 +227,14 @@ export default async function AccountPage({
                         )}
 
                         {item.script && (
-                          <details className="mt-3 border-t border-rulesoft pt-3">
-                            <summary className="label cursor-pointer hover:text-ink">
-                              Read the script
-                              {item.estimatedSeconds
-                                ? ` · ~${item.estimatedSeconds}s`
-                                : ""}
+                          <details className="mt-1">
+                            <summary className="cursor-pointer list-none text-base font-semibold leading-snug hover:text-ink">
+                              {item.title}
+                              {item.estimatedSeconds ? (
+                                <span className="label ml-2 font-normal">
+                                  ~{item.estimatedSeconds}s · tap to open
+                                </span>
+                              ) : null}
                             </summary>
                             <div className="prose-script mt-3">
                               {item.script}
