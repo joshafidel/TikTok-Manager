@@ -16,8 +16,12 @@ export async function GET(req: Request) {
   }
 
   try {
-    const force = new URL(req.url).searchParams.get("force") === "1";
-    const result = await runDailyBrief({ force });
+    const q = new URL(req.url).searchParams;
+    const result = await runDailyBrief({
+      force: q.get("force") === "1",
+      days: Number(q.get("days")) || undefined,
+      count: Number(q.get("count")) || undefined,
+    });
     return NextResponse.json({
       date: result.date,
       created: result.created,

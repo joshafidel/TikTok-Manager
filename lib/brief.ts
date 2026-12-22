@@ -75,18 +75,30 @@ async function findTopStories(
   channel: Channel,
   date: ISODate,
   exclude: string[],
+  days = 1,
+  count = BRIEF_SIZE,
 ): Promise<BriefStory[]> {
+  const window =
+    days <= 1
+      ? `reported today or yesterday — nothing older. Search for yesterday's and today's dates by name, and for "this week" lists published today, so you see what is actually new.`
+      : `from the last ${days} days — the ones that actually mattered, the whole AI world covered: models, products, deals, money, rulings, breakthroughs. Search month-in-review pieces, each big company by name, and "biggest AI news" lists for this period.`;
   const research = await client().messages.create({
     model: MODEL,
     max_tokens: 6000,
     thinking: { type: "adaptive" },
     output_config: { effort: "medium" },
-    tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 12 }],
+    tools: [
+      {
+        type: "web_search_20260209",
+        name: "web_search",
+        max_uses: count > 3 ? 20 : 12,
+      },
+    ],
     messages: [
       {
         role: "user",
         content: [
-          `Today is ${date}. Search the web and find the three biggest AI stories reported today or yesterday — nothing older. Search for yesterday's and today's dates by name, and for "this week" lists published today, so you see what is actually new.`,
+          `Today is ${date}. Search the web and find the ${count} biggest AI stories ${window}`,
           ``,
           `CHANNEL: ${channel.name}`,
           `WHAT IT COVERS: ${channel.mission}`,
@@ -100,7 +112,7 @@ async function findTopStories(
           `- Real and confirmed by at least two outlets. Something only one site claims is labelled as a single-source report, or dropped.`,
           `- Every story has a date. An undated story cannot be used.`,
           `- Prefer stories with a product, a filing, a price or a measurement in them over announcements of intent.`,
-          `- Three different companies or topics. Not three angles on one story.`,
+          `- ${count} different companies or topics. Not several angles on one story.`,
           `- One event per story: a launch, a filing, a ruling, a result. Never a roundup, a trend piece or "several companies did X".`,
           exclude.length
             ? `- Already covered on this channel, skip these and anything that is the same story: ${exclude.join(" | ")}`
@@ -120,7 +132,7 @@ async function findTopStories(
 
   if (!findings) return [];
 
-  const floor = addDays(date, -1);
+  const floor = addDays(date, -days);
   const structured = await client().messages.parse({
     model: MODEL,
     max_tokens: 6000,
@@ -129,11 +141,11 @@ async function findTopStories(
       {
         role: "user",
         content: [
-          `Here are research findings on today's AI news. Turn them into exactly the ${BRIEF_SIZE} biggest stories, biggest first — the major companies and real breakthroughs, the things a normal person would care about. Drop small-company funding, developer tooling and policy chatter.`,
+          `Here are research findings on AI news. Turn them into exactly the ${count} biggest stories, biggest first — the major companies and real breakthroughs, the things a normal person would care about. Drop small-company funding, developer tooling and policy chatter.`,
           ``,
           findings,
           ``,
-          `Use only what appears above. Do not add a story, a number or a date that is not there. Copy each URL exactly as written. Each story is one named event at one company — leave out roundups and trend pieces. Leave out anything reported before ${floor}. If fewer than ${BRIEF_SIZE} stories qualify, return fewer.`,
+          `Use only what appears above. Do not add a story, a number or a date that is not there. Copy each URL exactly as written. Each story is one named event at one company — leave out roundups and trend pieces. Leave out anything reported before ${floor}. If fewer than ${count} stories qualify, return fewer.`,
         ].join("\n"),
       },
     ],
@@ -146,7 +158,7 @@ async function findTopStories(
       (st) =>
         /^\d{4}-\d{2}-\d{2}$/.test(st.reportedOn) && st.reportedOn >= floor,
     )
-    .slice(0, BRIEF_SIZE);
+    .slice(0, count);
 }
 
 /** The stories written on one day, in the order they were written. */
@@ -224,8 +236,10 @@ export type BriefResult = {
  * and scans again.
  */
 export async function runDailyBrief(
-  opts: { force?: boolean } = {},
+  opts: { force?: boolean; days?: number; count?: number } = {},
 ): Promise<BriefResult> {
+  const days = Math.max(1, Math.min(60, opts.days ?? 1));
+  const size = Math.max(1, Math.min(10, opts.count ?? BRIEF_SIZE));
   await ready();
   const date = todayISO();
   const channel = await getChannel(BRIEF_CHANNEL);
@@ -241,17 +255,25 @@ export async function runDailyBrief(
   const now = new Date().toISOString();
   let existing = await getBrief(date);
 
-  if (opts.force && existing.length) {
+  if (opts.force) {
+    // Redoing a day throws that day's out. Redoing a longer window is a
+    // rebuild of the whole channel: everything not typed in by hand goes.
     await db
       .update(items)
       .set({ archived: true, archivedReason: "stale", updatedAt: now })
       .where(
-        and(eq(items.channelId, BRIEF_CHANNEL), eq(items.briefDate, date)),
+        days > 1
+          ? and(
+              eq(items.channelId, BRIEF_CHANNEL),
+              eq(items.archived, false),
+              eq(items.fromUser, false),
+            )
+          : and(eq(items.channelId, BRIEF_CHANNEL), eq(items.briefDate, date)),
       );
     existing = [];
   }
 
-  if (existing.length >= BRIEF_SIZE) {
+  if (existing.length >= size) {
     const scripted = await writeScripts(channel, existing);
     return { date, stories: await getBrief(date), created: 0, scripted };
   }
@@ -265,13 +287,16 @@ export async function runDailyBrief(
   const stories: BriefStory[] = [];
   for (
     let pass = 0;
-    pass < 2 && existing.length + stories.length < BRIEF_SIZE;
+    pass < 2 && existing.length + stories.length < size;
     pass++
   ) {
-    const found = await findTopStories(channel, date, [
-      ...covered,
-      ...stories.map((st) => st.headline),
-    ]);
+    const found = await findTopStories(
+      channel,
+      date,
+      [...covered, ...stories.map((st) => st.headline)],
+      days,
+      size - existing.length - stories.length,
+    );
     for (const st of found) {
       if (!stories.some((x) => x.headline === st.headline)) stories.push(st);
     }
@@ -293,7 +318,7 @@ export async function runDailyBrief(
   const version = profileVersion(channel);
   if (fresh.length) {
     await db.insert(items).values(
-      fresh.slice(0, BRIEF_SIZE - existing.length).map((s) => ({
+      fresh.slice(0, size - existing.length).map((s) => ({
         id: randomUUID(),
         channelId: BRIEF_CHANNEL,
         title: `${shortDate(s.reportedOn)} — ${s.headline}`,

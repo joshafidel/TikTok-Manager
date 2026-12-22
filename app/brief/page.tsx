@@ -50,7 +50,7 @@ export default async function BriefPage({
         <SectionHead
           num="01"
           title={
-            isToday ? "Today's three" : `The three from ${formatShort(date)}`
+            isToday ? "Today's stories" : `Stories from ${formatShort(date)}`
           }
           action={
             !isToday ? (

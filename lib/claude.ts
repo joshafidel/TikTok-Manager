@@ -66,9 +66,7 @@ function channelSystem(channel: Channel): string {
     ``,
     `NEVER DO`,
     never,
-    channel.styleNotes
-      ? `\nCRAFT TO BORROW FROM\n${channel.styleNotes}`
-      : ``,
+    channel.styleNotes ? `\nCRAFT TO BORROW FROM\n${channel.styleNotes}` : ``,
     channel.productNotes
       ? `\nWHAT THE PRODUCT ACTUALLY IS\n${channel.productNotes}\n\nEvery claim must come from the above. Never invent a feature, a price, or a capability that is not written there — if something is missing, write around it rather than guessing.`
       : ``,
@@ -92,11 +90,19 @@ function channelSystem(channel: Channel): string {
 const IdeasSchema = z.object({
   ideas: z.array(
     z.object({
-      title: z.string().describe("Short working title, how you'd refer to it on a shot list"),
-      formatKey: z.string().describe("Key of the format from the library this uses"),
-      hook: z.string().describe("The literal first line of the video, word for word"),
+      title: z
+        .string()
+        .describe("Short working title, how you'd refer to it on a shot list"),
+      formatKey: z
+        .string()
+        .describe("Key of the format from the library this uses"),
+      hook: z
+        .string()
+        .describe("The literal first line of the video, word for word"),
       premise: z.string().describe("One sentence: what happens in this video"),
-      whyItWorks: z.string().describe("One sentence of honest reasoning, including the risk"),
+      whyItWorks: z
+        .string()
+        .describe("One sentence of honest reasoning, including the risk"),
     }),
   ),
 });
@@ -115,7 +121,14 @@ export async function generateIdeas(opts: {
   /** Real, current material to build on. Without it the model invents plausible fiction. */
   newsDigest?: string;
 }): Promise<GeneratedIdea[]> {
-  const { channel, count, recentTitles, topPerformers = [], steer, newsDigest } = opts;
+  const {
+    channel,
+    count,
+    recentTitles,
+    topPerformers = [],
+    steer,
+    newsDigest,
+  } = opts;
 
   const context = [
     `Generate ${count} video ideas for this channel.`,
@@ -152,14 +165,19 @@ export async function generateIdeas(opts: {
     thinking: { type: "adaptive" },
     output_config: { effort: "medium", format: zodOutputFormat(IdeasSchema) },
     system: [
-      { type: "text", text: channelSystem(channel), cache_control: { type: "ephemeral" } },
+      {
+        type: "text",
+        text: channelSystem(channel),
+        cache_control: { type: "ephemeral" },
+      },
     ],
     messages: [{ role: "user", content: context }],
   });
 
   assertNotRefused(response.stop_reason);
   const parsed = response.parsed_output;
-  if (!parsed) throw new GenerationError("Claude returned no parseable ideas. Try again.");
+  if (!parsed)
+    throw new GenerationError("Claude returned no parseable ideas. Try again.");
   return parsed.ideas;
 }
 
@@ -168,7 +186,9 @@ export async function generateIdeas(opts: {
 /* -------------------------------------------------------------------------- */
 
 const ScriptSchema = z.object({
-  hook: z.string().describe("The literal first line, word for word. A pattern interrupt."),
+  hook: z
+    .string()
+    .describe("The literal first line, word for word. A pattern interrupt."),
   script: z
     .string()
     .describe(
@@ -176,10 +196,14 @@ const ScriptSchema = z.object({
     ),
   estimatedSeconds: z
     .number()
-    .describe("Honest runtime at a natural speaking pace. Shorter is better than padded."),
+    .describe(
+      "Honest runtime at a natural speaking pace. Shorter is better than padded.",
+    ),
   loopLine: z
     .string()
-    .describe("The closing line, written to send the viewer back to the opening frame"),
+    .describe(
+      "The closing line, written to send the viewer back to the opening frame",
+    ),
   caption: z
     .string()
     .min(1)
@@ -187,7 +211,9 @@ const ScriptSchema = z.object({
   hashtags: z
     .array(z.string())
     .min(3)
-    .describe("3-5 hashtags without the # prefix, mixing broad reach with niche relevance"),
+    .describe(
+      "3-5 hashtags without the # prefix, mixing broad reach with niche relevance",
+    ),
 });
 
 export type GeneratedScript = z.infer<typeof ScriptSchema>;
@@ -220,7 +246,9 @@ export async function generateScript(opts: {
     ``,
     `TITLE: ${item.title}`,
     item.premise ? `PREMISE: ${item.premise}` : ``,
-    item.hook ? `EXISTING HOOK (improve it if you can beat it): ${item.hook}` : ``,
+    item.hook
+      ? `EXISTING HOOK (improve it if you can beat it): ${item.hook}`
+      : ``,
     format ? `\nFORMAT: ${format.name}\nShape: ${format.structure}` : ``,
     clip
       ? `\nSOURCE CLIP: ${clip.sourceUrl}${clip.premise ? `\nWhat is in it: ${clip.premise}` : ``}\nYou have not watched this clip. Write beats that work off the described premise and leave room for the real reaction.`
@@ -233,7 +261,7 @@ export async function generateScript(opts: {
     ``,
     `Also write the caption and hashtags. The caption adds something the video does not say out loud — it does not summarise the video.`,
     ``,
-    `Hold yourself to the playbook: the hook is a pattern interrupt, the middle carries 3-5 marked interrupts, and the close earns a rewatch. Cut the video where the idea ends rather than padding to a round number.`,
+    `Hold yourself to the playbook: the hook is a pattern interrupt, the middle carries 3-5 marked interrupts, and the close earns a rewatch. Cut the video where the idea ends rather than padding to a round number — unless the channel sets a fixed length, in which case hit that length exactly.`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -246,14 +274,21 @@ export async function generateScript(opts: {
     thinking: { type: "adaptive" },
     output_config: { effort: "high", format: zodOutputFormat(ScriptSchema) },
     system: [
-      { type: "text", text: channelSystem(channel), cache_control: { type: "ephemeral" } },
+      {
+        type: "text",
+        text: channelSystem(channel),
+        cache_control: { type: "ephemeral" },
+      },
     ],
     messages: [{ role: "user", content: context }],
   });
 
   assertNotRefused(response.stop_reason);
   const parsed = response.parsed_output;
-  if (!parsed) throw new GenerationError("Claude returned no parseable script. Try again.");
+  if (!parsed)
+    throw new GenerationError(
+      "Claude returned no parseable script. Try again.",
+    );
   return parsed;
 }
 
@@ -274,10 +309,14 @@ const CaptionSchema = z.object({
   captionAlt: z.string().describe("A second, differently-angled option"),
   hashtags: z
     .array(z.string())
-    .describe("3-5 hashtags without the # prefix, mixing broad reach with niche relevance"),
+    .describe(
+      "3-5 hashtags without the # prefix, mixing broad reach with niche relevance",
+    ),
   hashtagNote: z
     .string()
-    .describe("One sentence on which tags are the broad ones and which are the niche ones, and why"),
+    .describe(
+      "One sentence on which tags are the broad ones and which are the niche ones, and why",
+    ),
 });
 
 export type GeneratedCaption = z.infer<typeof CaptionSchema>;
@@ -300,7 +339,11 @@ export async function captionForVideo(opts: {
     thinking: { type: "adaptive" },
     output_config: { effort: "medium", format: zodOutputFormat(CaptionSchema) },
     system: [
-      { type: "text", text: channelSystem(channel), cache_control: { type: "ephemeral" } },
+      {
+        type: "text",
+        text: channelSystem(channel),
+        cache_control: { type: "ephemeral" },
+      },
     ],
     messages: [
       {
@@ -323,7 +366,10 @@ export async function captionForVideo(opts: {
 
   assertNotRefused(response.stop_reason);
   const parsed = response.parsed_output;
-  if (!parsed) throw new GenerationError("Claude returned no parseable caption. Try again.");
+  if (!parsed)
+    throw new GenerationError(
+      "Claude returned no parseable caption. Try again.",
+    );
   return parsed;
 }
 
@@ -342,12 +388,16 @@ const QuestionsSchema = z.object({
       realAnswer: z.string().describe("The true answer"),
       fakeAnswer: z
         .string()
-        .describe("What to insist on instead — wrong, but said with total confidence"),
+        .describe(
+          "What to insist on instead — wrong, but said with total confidence",
+        ),
     }),
   ),
 });
 
-export type GeneratedQuestion = z.infer<typeof QuestionsSchema>["questions"][number];
+export type GeneratedQuestion = z.infer<
+  typeof QuestionsSchema
+>["questions"][number];
 
 export async function generateQuestions(opts: {
   channel: Channel;
@@ -362,9 +412,16 @@ export async function generateQuestions(opts: {
     betas: [FALLBACK_BETA],
     fallbacks: "default",
     thinking: { type: "adaptive" },
-    output_config: { effort: "medium", format: zodOutputFormat(QuestionsSchema) },
+    output_config: {
+      effort: "medium",
+      format: zodOutputFormat(QuestionsSchema),
+    },
     system: [
-      { type: "text", text: channelSystem(channel), cache_control: { type: "ephemeral" } },
+      {
+        type: "text",
+        text: channelSystem(channel),
+        cache_control: { type: "ephemeral" },
+      },
     ],
     messages: [
       {
@@ -381,7 +438,9 @@ export async function generateQuestions(opts: {
           `The wrong answer is the craft. It has to be sayable with a straight face, so it needs a reason attached — a technicality, a supposed rule change, a distinction that sounds official. "It's actually six" is weak. "Six — everyone says eight" is better. Best of all is a wrong answer resting on a real-sounding distinction they cannot immediately disprove.`,
           ``,
           `Never anything where being wrong would embarrass someone about their own life, their education or where they live. Keep it to facts nobody is judged for.`,
-          existing.length ? `\nAlready have these, do not repeat: ${existing.join(" | ")}` : ``,
+          existing.length
+            ? `\nAlready have these, do not repeat: ${existing.join(" | ")}`
+            : ``,
         ].join("\n"),
       },
     ],
@@ -392,5 +451,7 @@ export async function generateQuestions(opts: {
   // Enforced here as well as asked for in the prompt: anything that is not
   // phrased as a question is not usable on the street, so it is dropped rather
   // than shown. The pool simply tops up again on the next pass.
-  return (response.parsed_output?.questions ?? []).filter((q) => q.question.trim().endsWith("?"));
+  return (response.parsed_output?.questions ?? []).filter((q) =>
+    q.question.trim().endsWith("?"),
+  );
 }

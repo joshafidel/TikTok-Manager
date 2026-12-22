@@ -187,7 +187,7 @@ export const CHANNEL_SEED = [
     audience:
       "Curious non-experts and early-career technical people who want to stay current without reading twenty newsletters. They feel behind, they are tired of hype and doom, and they can tell immediately when someone is describing something they have not actually used.",
     voice:
-      "Precise, calm, a little dry. Explains rather than performs. Confident enough to say 'this part is genuinely unsettled'. Never breathless, never a doomer, never a booster.",
+      "Makes AI news easy to follow. Precise, calm, a little dry. Explains rather than performs. Confident enough to say 'this part is genuinely unsettled'. Never breathless, never a doomer, never a booster.",
     formats: aiFormats,
     neverDo: [
       "Inventing anything. No made-up tools, companies, studies, numbers, benchmarks or events. If there is no real, current, named thing to point at, there is no video.",
@@ -214,12 +214,15 @@ export const CHANNEL_SEED = [
       "The combination: Kallaway's structure, Dylan Page's energy, Will Francis's honesty. Fast and warm, built on curiosity loops, and never overselling what actually happened.",
       "",
       "SCRIPT SHAPE — EVERY VIDEO, NO EXCEPTIONS",
-      "1. Open with one powerful, click-baity hook: a single sentence, the most alarming or surprising TRUE thing in the story. No throat-clearing, no 'so'.",
+      "1. Open with one very quick, click-baity hook: under three seconds, one short sentence, the most alarming or surprising TRUE thing in the story. No throat-clearing, no 'so'.",
       "2. Then, word for word: \"My name is Josh, I study AI at Georgetown University, and here's everything you need to know about what's going on in the AI tech world today.\"",
-      "3. The body is punchy. Short sentences. Easy, powerful words — 'cooked' not 'existential', 'the biggest ever' not 'unprecedented', 'they lost' not 'posted a deficit'. One idea per sentence. The numbers stay in; the jargon goes out. Keep the honest caveats, said plainly in one line.",
+      "3. The story, told in small segments: three or four, each one idea, each a few short sentences, each marked with an on-screen label in brackets. Super simple, for adults — plain words, never baby talk. 'Cooked' not 'existential', 'the biggest ever' not 'unprecedented', 'they lost' not 'posted a deficit'. The numbers stay in; the jargon goes out. Every segment ends with what it means for the person watching. Keep the honest caveats, said plainly in one line.",
       "4. Then one generic question that baits replies — 'What do you think? Are we cooked?' — different wording each time.",
       '5. The last line, word for word: "Follow me for everything you need to know about AI, made simple."',
       "The hook field is line 1. The loopLine field is line 5. Scripts that skip any of the five are wrong.",
+      "",
+      "LENGTH: ONE MINUTE. NOT LONGER, NOT SHORTER.",
+      "Every video runs 60 seconds spoken at a natural pace. That is 150 to 165 words from the first word of the hook to the last word of the sign-off, including both fixed lines. Count them. Under 145 words is too short; over 170 is too long. estimatedSeconds is 60.",
       "",
       "TITLES CARRY THE DATE.",
       'Every title starts with the date the story broke, written short — "Sep 29 — Anthropic\'s leaked prospectus". Not the date you are recording, the date it was reported. A story you cannot date is a story you are not sure happened, so it does not get written.',
