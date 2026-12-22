@@ -29,5 +29,8 @@ export const BOOTSTRAP_DDL: string[] = [
   "ALTER TABLE `items` ADD `fake_answer` text;",
   "ALTER TABLE `channels` ADD `user_edited` integer DEFAULT false NOT NULL;",
   "ALTER TABLE `items` ADD `archived_reason` text;",
-  "ALTER TABLE `items` ADD `brief_date` text;"
+  "ALTER TABLE `items` ADD `brief_date` text;",
+  "ALTER TABLE `videos` ADD `thumbnail_render_id` text;",
+  "ALTER TABLE `videos` ADD `thumbnail_url` text;",
+  "ALTER TABLE `items` ADD `cover_url` text;"
 ];

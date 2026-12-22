@@ -3,7 +3,11 @@
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
-import { advanceVideo, registerUpload, type VideoState } from "@/lib/video-actions";
+import {
+  advanceVideo,
+  registerUpload,
+  type VideoState,
+} from "@/lib/video-actions";
 
 /**
  * Upload a recording and auto-edit it.
@@ -94,7 +98,9 @@ export function VideoUploader({ channelId }: { channelId: string }) {
       </button>
 
       <p className="mt-2 font-mono text-[0.62rem] leading-relaxed text-ink3">
-        It cuts your dead air and filler words, burns in captions, and hands back a vertical MP4.
+        Your face in the bottom half, a visual for what you&apos;re saying in
+        the top half, captions as you speak, dead air cut. You get the video and
+        a cover image.
       </p>
 
       {progress !== null && progress < 100 && (
@@ -104,7 +110,9 @@ export function VideoUploader({ channelId }: { channelId: string }) {
       {state && (
         <div className="mt-3 border-t border-rulesoft pt-3">
           <p className="label">{state.label}</p>
-          {state.summary && <p className="mt-1 text-sm text-ink2">{state.summary}</p>}
+          {state.summary && (
+            <p className="mt-1 text-sm text-ink2">{state.summary}</p>
+          )}
           {state.working && <Bar label="" pct={null} />}
           {state.error && (
             <p className="mt-1 font-mono text-[0.68rem] leading-relaxed text-[var(--tally)]">
@@ -112,19 +120,41 @@ export function VideoUploader({ channelId }: { channelId: string }) {
             </p>
           )}
           {state.url && (
-            <a
-              href={state.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="btn btn-primary mt-3"
-            >
-              Open your edited video
-            </a>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <a
+                href={state.url}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="btn btn-primary"
+              >
+                Open your edited video
+              </a>
+              {state.thumbnailUrl && (
+                <a
+                  href={state.thumbnailUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="btn"
+                >
+                  Open the cover image
+                </a>
+              )}
+            </div>
+          )}
+          {state.thumbnailUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={state.thumbnailUrl}
+              alt="Cover image"
+              className="mt-3 w-28 rounded-sm border border-rulesoft"
+            />
           )}
 
           {state.caption && (
             <div className="mt-4 border-t border-rulesoft pt-3">
-              <p className="label">Caption — written from what you actually said</p>
+              <p className="label">
+                Caption — written from what you actually said
+              </p>
               <Copyable text={state.caption} />
               {state.captionAlt && (
                 <>
@@ -156,7 +186,9 @@ export function VideoUploader({ channelId }: { channelId: string }) {
       )}
 
       {error && (
-        <p className="mt-2 font-mono text-[0.68rem] leading-relaxed text-[var(--tally)]">{error}</p>
+        <p className="mt-2 font-mono text-[0.68rem] leading-relaxed text-[var(--tally)]">
+          {error}
+        </p>
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 import "server-only";
-import type { EditPlan } from "@/db/schema";
-import { buildEdit } from "./edit-doc";
+import type { EditPlan, Thumbnail } from "@/db/schema";
+import { buildEdit, buildThumbnail } from "./edit-doc";
 
 /**
  * Shotstack render. Isolated here so swapping providers touches one file —
@@ -48,18 +48,34 @@ export async function base(): Promise<string> {
 
 function key(): string {
   const k = process.env.SHOTSTACK_API_KEY;
-  if (!k) throw new Error("SHOTSTACK_API_KEY is not set — rendering is unavailable.");
+  if (!k)
+    throw new Error("SHOTSTACK_API_KEY is not set — rendering is unavailable.");
   return k;
 }
 
-export async function submitRender(sourceUrl: string, plan: EditPlan): Promise<string> {
+export async function submitRender(
+  sourceUrl: string,
+  plan: EditPlan,
+): Promise<string> {
+  return submitDocument(buildEdit(sourceUrl, plan));
+}
+
+/** The cover image goes through the same queue as the video, as a one-frame render. */
+export async function submitThumbnail(thumbnail: Thumbnail): Promise<string> {
+  return submitDocument(buildThumbnail(thumbnail));
+}
+
+async function submitDocument(doc: unknown): Promise<string> {
   const res = await fetch(`${await base()}/render`, {
     method: "POST",
     headers: { "x-api-key": key(), "content-type": "application/json" },
-    body: JSON.stringify(buildEdit(sourceUrl, plan)),
+    body: JSON.stringify(doc),
   });
 
-  if (!res.ok) throw new Error(`Render request rejected (${res.status}): ${await res.text()}`);
+  if (!res.ok)
+    throw new Error(
+      `Render request rejected (${res.status}): ${await res.text()}`,
+    );
 
   const data = (await res.json()) as { response?: { id?: string } };
   const id = data.response?.id;
@@ -84,4 +100,23 @@ export async function checkRender(renderId: string): Promise<RenderState> {
     url: data.response?.url,
     error: data.response?.error,
   };
+}
+
+/**
+ * A cover is a single frame and comes back in seconds, so for the button on
+ * the story page it is simplest to wait for it here.
+ */
+export async function renderThumbnailNow(
+  thumbnail: Thumbnail,
+): Promise<string> {
+  const id = await submitThumbnail(thumbnail);
+  const started = Date.now();
+  while (Date.now() - started < 90_000) {
+    await new Promise((r) => setTimeout(r, 2500));
+    const r = await checkRender(id);
+    if (r.status === "done" && r.url) return r.url;
+    if (r.status === "failed")
+      throw new Error(r.error ?? "The cover render failed.");
+  }
+  throw new Error("The cover is taking too long. Try again in a minute.");
 }

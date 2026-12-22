@@ -16,14 +16,23 @@ const MAX_CAPTION_SECONDS = 1.8;
  */
 export function planEdit(words: Word[], sourceDuration: number): EditPlan {
   if (!words.length) {
-    return { sourceDuration, keptDuration: sourceDuration, cuts: [], captions: [] };
+    return {
+      sourceDuration,
+      keptDuration: sourceDuration,
+      cuts: [],
+      captions: [],
+    };
   }
 
   const cuts: Cut[] = [];
 
   // Dead air before the first word is almost always a false start.
   if (words[0].start > SILENCE_THRESHOLD) {
-    cuts.push({ start: 0, end: Math.max(0, words[0].start - PAD), reason: "silence" });
+    cuts.push({
+      start: 0,
+      end: Math.max(0, words[0].start - PAD),
+      reason: "silence",
+    });
   }
 
   for (let i = 0; i < words.length; i++) {
@@ -36,14 +45,22 @@ export function planEdit(words: Word[], sourceDuration: number): EditPlan {
 
     const next = words[i + 1];
     if (next && next.start - w.end > SILENCE_THRESHOLD) {
-      cuts.push({ start: w.end + PAD, end: next.start - PAD, reason: "silence" });
+      cuts.push({
+        start: w.end + PAD,
+        end: next.start - PAD,
+        reason: "silence",
+      });
     }
   }
 
   // Trailing silence after the last word.
   const last = words[words.length - 1];
   if (sourceDuration - last.end > SILENCE_THRESHOLD) {
-    cuts.push({ start: last.end + PAD, end: sourceDuration, reason: "silence" });
+    cuts.push({
+      start: last.end + PAD,
+      end: sourceDuration,
+      reason: "silence",
+    });
   }
 
   const merged = mergeCuts(cuts.filter((c) => c.end > c.start));
@@ -85,7 +102,11 @@ export function keptSegments(cuts: Cut[], sourceDuration: number): Segment[] {
 
   for (const cut of cuts) {
     if (cut.start > cursor) {
-      const seg = { start: cursor, end: Math.min(cut.start, sourceDuration), outStart: out };
+      const seg = {
+        start: cursor,
+        end: Math.min(cut.start, sourceDuration),
+        outStart: out,
+      };
       if (seg.end - seg.start > 0.08) {
         segments.push(seg);
         out += seg.end - seg.start;
@@ -114,7 +135,11 @@ function buildCaptions(words: Word[], segments: Segment[]): Caption[] {
 
   const flush = () => {
     if (chunk && chunk.end > chunk.start) {
-      captions.push({ text: chunk.text.join(" "), start: chunk.start, end: chunk.end });
+      captions.push({
+        text: chunk.text.join(" "),
+        start: chunk.start,
+        end: chunk.end,
+      });
     }
     chunk = null;
   };
@@ -136,7 +161,11 @@ function buildCaptions(words: Word[], segments: Segment[]): Caption[] {
     // never stretch across a splice.
     const gap = start - chunk.end > 0.12;
 
-    if (chunk.text.length >= MAX_CAPTION_WORDS || wouldRun > MAX_CAPTION_SECONDS || gap) {
+    if (
+      chunk.text.length >= MAX_CAPTION_WORDS ||
+      wouldRun > MAX_CAPTION_SECONDS ||
+      gap
+    ) {
       flush();
       chunk = { text: [w.text], start, end };
     } else {

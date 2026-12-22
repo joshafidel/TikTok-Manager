@@ -5,6 +5,7 @@ import { profileVersion } from "@/lib/profile-version";
 import { formatLong, formatShort, todayISO } from "@/lib/dates";
 import { crossOffIdea } from "@/lib/actions";
 import { BriefRunner } from "@/components/brief-client";
+import { CoverButton } from "@/components/cover-client";
 import { CrossOffButton } from "@/components/pool-client";
 import { SectionHead } from "@/components/ui";
 
@@ -188,6 +189,7 @@ export default async function BriefPage({
                     <Link href={`/items/${item.id}`} className="btn">
                       Edit
                     </Link>
+                    <CoverButton itemId={item.id} coverUrl={item.coverUrl} />
                   </div>
                 </div>
               </div>

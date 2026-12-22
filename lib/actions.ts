@@ -290,6 +290,37 @@ export async function clipToItem(fd: FormData) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Covers                                                                     */
+/* -------------------------------------------------------------------------- */
+
+/** Makes the cover image for one story and keeps it on the story. */
+export async function makeCoverAction(
+  itemId: string,
+): Promise<{ url?: string; error?: string }> {
+  try {
+    const item = await getItem(itemId);
+    if (!item) return { error: "Story not found." };
+    const { thumbnailForStory } = await import("./video/visuals");
+    const { renderThumbnailNow } = await import("./video/render");
+    const thumb = await thumbnailForStory({
+      title: item.title,
+      premise: item.premise,
+    });
+    const url = await renderThumbnailNow(thumb);
+    await db
+      .update(items)
+      .set({ coverUrl: url, updatedAt: now() })
+      .where(eq(items.id, itemId));
+    refreshAll();
+    return { url };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Couldn't make the cover.",
+    };
+  }
+}
+
+/* -------------------------------------------------------------------------- */
 /* Daily AI brief                                                             */
 /* -------------------------------------------------------------------------- */
 

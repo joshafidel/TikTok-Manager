@@ -8,11 +8,26 @@ const API = "https://api.assemblyai.com/v2";
  * "you know" are excluded because they are usually load-bearing in speech and
  * cutting them makes delivery sound clipped.
  */
-const FILLER = new Set(["um", "umm", "uh", "uhh", "uhm", "erm", "er", "ah", "hmm", "mm", "mhm"]);
+const FILLER = new Set([
+  "um",
+  "umm",
+  "uh",
+  "uhh",
+  "uhm",
+  "erm",
+  "er",
+  "ah",
+  "hmm",
+  "mm",
+  "mhm",
+]);
 
 function key(): string {
   const k = process.env.ASSEMBLYAI_API_KEY;
-  if (!k) throw new Error("ASSEMBLYAI_API_KEY is not set — transcription is unavailable.");
+  if (!k)
+    throw new Error(
+      "ASSEMBLYAI_API_KEY is not set — transcription is unavailable.",
+    );
   return k;
 }
 
@@ -41,7 +56,9 @@ export async function startTranscription(sourceUrl: string): Promise<string> {
   });
 
   if (!res.ok) {
-    throw new Error(`Transcription request rejected (${res.status}): ${await res.text()}`);
+    throw new Error(
+      `Transcription request rejected (${res.status}): ${await res.text()}`,
+    );
   }
 
   const { id } = (await res.json()) as { id: string };
@@ -50,8 +67,12 @@ export async function startTranscription(sourceUrl: string): Promise<string> {
 }
 
 /** One non-blocking check. Callers re-poll rather than holding a request open. */
-export async function fetchTranscription(id: string): Promise<TranscriptResult> {
-  const res = await fetch(`${API}/transcript/${id}`, { headers: { authorization: key() } });
+export async function fetchTranscription(
+  id: string,
+): Promise<TranscriptResult> {
+  const res = await fetch(`${API}/transcript/${id}`, {
+    headers: { authorization: key() },
+  });
   if (!res.ok) throw new Error(`Transcription poll failed (${res.status}).`);
 
   const data = (await res.json()) as {
@@ -62,7 +83,8 @@ export async function fetchTranscription(id: string): Promise<TranscriptResult> 
     error?: string;
   };
 
-  if (data.status === "error") throw new Error(data.error ?? "Transcription failed.");
+  if (data.status === "error")
+    throw new Error(data.error ?? "Transcription failed.");
   if (data.status !== "completed") return { status: "processing" };
 
   const words: Word[] = (data.words ?? []).map((w) => ({
@@ -74,6 +96,7 @@ export async function fetchTranscription(id: string): Promise<TranscriptResult> 
   }));
 
   // Fall back to the last word's end if the service omits a duration.
-  const duration = data.audio_duration ?? (words.length ? words[words.length - 1].end : 0);
+  const duration =
+    data.audio_duration ?? (words.length ? words[words.length - 1].end : 0);
   return { status: "completed", text: data.text ?? "", words, duration };
 }

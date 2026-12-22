@@ -116,6 +116,8 @@ export const items = sqliteTable("items", {
    * page groups by it; everything else treats these as ordinary ideas.
    */
   briefDate: text("brief_date"),
+  /** The cover image made for this story, once one has been rendered. */
+  coverUrl: text("cover_url"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
@@ -163,12 +165,38 @@ export type Word = { text: string; start: number; end: number; filler?: boolean 
 export type Cut = { start: number; end: number; reason: "filler" | "silence" };
 export type Caption = { text: string; start: number; end: number };
 
+/**
+ * What fills the top half of the frame while he talks, on the output timeline.
+ * A logo when a company is named, a big number when there is one, otherwise
+ * the phrase that sums the moment up.
+ */
+export type Visual = {
+  start: number;
+  end: number;
+  kind: "logo" | "stat" | "phrase";
+  /** The number for a stat, the phrase for a phrase, the company name for a logo. */
+  text: string;
+  /** A short line under the main text. */
+  sub?: string;
+  /** The company's website, like "openai.com", used to fetch its logo. */
+  domain?: string;
+};
+
+/** The cover image: an icon for the subject, a title, and a subtitle if one is needed. */
+export type Thumbnail = {
+  title: string;
+  subtitle?: string;
+  domain?: string;
+};
+
 /** The plan the editor derived from the transcript, before rendering. */
 export type EditPlan = {
   sourceDuration: number;
   keptDuration: number;
   cuts: Cut[];
   captions: Caption[];
+  visuals?: Visual[];
+  thumbnail?: Thumbnail;
 };
 
 export const videos = sqliteTable("videos", {
@@ -191,6 +219,8 @@ export const videos = sqliteTable("videos", {
   hashtagNote: text("hashtag_note"),
   renderId: text("render_id"),
   renderUrl: text("render_url"),
+  thumbnailRenderId: text("thumbnail_render_id"),
+  thumbnailUrl: text("thumbnail_url"),
   error: text("error"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
