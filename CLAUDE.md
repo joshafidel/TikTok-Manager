@@ -59,6 +59,13 @@ recording auto-edits it and writes the caption.
   `/brief` is the page.
 - `lib/video/` — transcribe, plan the cuts, render. `plan.ts` is pure and
   unit tested (`npm test`); the caption timing maths lives there.
+- `scripts/edit.ts` — the editor that actually gets used: he drops a
+  recording into the chat, Claude Code runs this here with ffmpeg and sends
+  the finished MP4 and cover back. Face in the bottom half, a card for what
+  he is saying in the top half, captions as he speaks. The job file carries
+  the words (or the recording is sent to AssemblyAI), the visuals on the
+  output timeline, and the cover. The Shotstack path in the app is not used
+  and needs no credits.
 
 ## Conventions
 
