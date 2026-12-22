@@ -121,6 +121,12 @@ export default async function BriefPage({
                   )}
 
                   {!item.script && (
+                    <h3 className="text-base font-semibold leading-snug">
+                      {item.title}
+                    </h3>
+                  )}
+
+                  {!item.script && (
                     <p className="mt-2 font-mono text-[0.68rem] text-ink3">
                       Writing the script…
                     </p>
